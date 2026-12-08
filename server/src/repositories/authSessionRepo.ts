@@ -35,3 +35,7 @@ export async function findValidSessionByTokenHash(tokenHash: string): Promise<Au
 export async function deleteSessionByTokenHash(tokenHash: string): Promise<void> {
   await pool.query('DELETE FROM auth_sessions WHERE token_hash = ?', [tokenHash]);
 }
+
+export async function deleteAllSessionsForUser(userId: string): Promise<void> {
+  await pool.query('DELETE FROM auth_sessions WHERE user_id = ?', [userId]);
+}
