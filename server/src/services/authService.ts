@@ -4,7 +4,8 @@ import { env } from '../config/env.js';
 import * as authSessionRepo from '../repositories/authSessionRepo.js';
 import * as emailVerificationRepo from '../repositories/emailVerificationRepo.js';
 import * as userRepo from '../repositories/userRepo.js';
-import { sendVerificationEmail } from './emailService.js';
+import * as passwordResetRepo from '../repositories/passwordResetRepo.js';
+import { sendVerificationEmail, sendPasswordResetEmail } from './emailService.js';
 import { generateRawToken, generateSixDigitCode, sha256Hex, signTicket, verifyTicket } from '../utils/tokens.js';
 
 export const AUTH_COOKIE_NAME = 'estim8_sid';
@@ -69,6 +70,34 @@ export async function setPassword(verificationTicket: string, password: string, 
 
   const passwordHash = await bcrypt.hash(password, 12);
   await userRepo.setPassword(user.id, passwordHash);
+  await establishSession(user.id, res);
+  return user;
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const user = await userRepo.findUserByEmail(email);
+  // Only active accounts have a password to reset. Resolve silently either way so this endpoint
+  // can't be used to discover which emails are registered.
+  if (user && user.status === 'active') {
+    const rawToken = generateRawToken();
+    await passwordResetRepo.createPasswordReset(user.id, sha256Hex(rawToken));
+    await sendPasswordResetEmail(email, rawToken);
+  }
+}
+
+export async function resetPassword(rawToken: string, password: string, res: Response) {
+  const row = await passwordResetRepo.findValidByTokenHash(sha256Hex(rawToken));
+  if (!row) throw new Error('invalid_or_expired');
+
+  const user = await userRepo.findUserById(row.user_id);
+  if (!user || user.status !== 'active') throw new Error('invalid_state');
+
+  await passwordResetRepo.consume(row.id);
+  const passwordHash = await bcrypt.hash(password, 12);
+  await userRepo.setPassword(user.id, passwordHash);
+  // A reset likely means the old password was compromised or forgotten on another device;
+  // sign out everywhere and start a fresh session only on this one.
+  await authSessionRepo.deleteAllSessionsForUser(user.id);
   await establishSession(user.id, res);
   return user;
 }

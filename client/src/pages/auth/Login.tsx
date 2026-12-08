@@ -51,6 +51,7 @@ export function LoginPage() {
         </form>
         <div className="auth-links">
           <Link to="/register">Need an account? Create one</Link>
+          <Link to="/forgot-password">Forgot your password?</Link>
         </div>
       </div>
     </div>

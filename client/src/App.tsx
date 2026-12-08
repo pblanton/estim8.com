@@ -5,6 +5,8 @@ import { RegisterPage } from './pages/auth/Register';
 import { VerifyEmailPage } from './pages/auth/VerifyEmail';
 import { SetPasswordPage } from './pages/auth/SetPassword';
 import { LoginPage } from './pages/auth/Login';
+import { ForgotPasswordPage } from './pages/auth/ForgotPassword';
+import { ResetPasswordPage } from './pages/auth/ResetPassword';
 import { FacilitatorDashboard } from './pages/dashboard/FacilitatorDashboard';
 import { SessionCreatePage } from './pages/session/SessionCreate';
 import { QuickHandPage } from './pages/session/QuickHand';
@@ -21,6 +23,8 @@ export default function App() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/set-password" element={<SetPasswordPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route
         path="/dashboard"

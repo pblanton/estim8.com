@@ -16,5 +16,8 @@ export const authApi = {
   setPassword: (verificationTicket: string, password: string) =>
     api.post<{ ok: true; user: AuthUser }>('/auth/set-password', { verificationTicket, password }),
   login: (email: string, password: string) => api.post<{ ok: true; user: AuthUser }>('/auth/login', { email, password }),
+  forgotPassword: (email: string) => api.post<{ ok: true }>('/auth/forgot-password', { email }),
+  resetPassword: (token: string, password: string) =>
+    api.post<{ ok: true; user: AuthUser }>('/auth/reset-password', { token, password }),
   logout: () => api.post<{ ok: true }>('/auth/logout'),
 };

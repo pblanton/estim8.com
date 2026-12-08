@@ -15,6 +15,18 @@ export async function sendVerificationEmail(email: string, rawToken: string, cod
   await sendMail(email, subject, html, text);
 }
 
+export async function sendPasswordResetEmail(email: string, rawToken: string) {
+  const link = `${env.clientOrigin}/reset-password?token=${rawToken}`;
+  const subject = 'Reset your estim8.com password';
+  const text = `We received a request to reset your estim8.com password.\n\nReset it here:\n${link}\n\nThis link expires in 1 hour. If you didn't request this, you can ignore this email — your password won't change.`;
+  const html = `
+    <p>We received a request to reset your estim8.com password.</p>
+    <p><a href="${link}">Click here to reset your password</a></p>
+    <p>This link expires in 1 hour. If you didn't request this, you can ignore this email — your password won't change.</p>
+  `;
+  await sendMail(email, subject, html, text);
+}
+
 export async function sendInviteEmail(email: string, sessionName: string, joinCode: string) {
   const link = `${env.clientOrigin}/join/${joinCode}`;
   const subject = `You're invited to a Planning Poker® session: ${sessionName}`;
